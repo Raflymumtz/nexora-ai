@@ -221,7 +221,10 @@ cd apps/web
 npm install
 
 # Set up environment variables
-echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
+cat <<'EOF' > .env.local
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_WS_URL=ws://localhost:8000
+EOF
 
 # Start the development server
 npm run dev
@@ -354,14 +357,21 @@ docker compose exec redis redis-cli
 Embed on any website:
 
 \`\`\`html
-<script src="https://yourapp.com/widget.js" data-agent-id="YOUR_AGENT_ID"></script>
+<script
+  src="https://yourapp.com/widget.js"
+  data-agent-id="YOUR_AGENT_ID"
+  data-api-url="https://api.yourapp.com"
+  data-color="#4f46e5"
+></script>
 \`\`\`
 
 Configure:
-1. Create an AI agent in the dashboard
-2. Go to Integrations → Website Widget
-3. Copy the embed code
-4. Customize appearance (colors, position, greeting)
+1. Create an AI agent in the dashboard (**AI Agents** page)
+2. Go to **Settings → Website Widget**, pick the agent, and copy the generated snippet (it fills in the right agent id and API URL for you)
+3. Paste it before the closing `</body>` tag of any website
+4. `data-color` is optional and customizes the bubble color
+
+The widget talks to the public, token-less `/api/v1/widget/*` endpoints and receives AI/agent replies in real time over `/api/v1/ws/conversation/{id}`. Conversations started this way show up instantly in the dashboard **Inbox**, and can be escalated to a human the same way any other channel is.
 
 ### WhatsApp
 
@@ -453,30 +463,45 @@ Once the API is running, visit:
 
 ### Backend Tests
 
+Backend tests run against a real Postgres + pgvector database (the same one `docker compose up` gives you), since several models use pgvector columns that SQLite can't represent. Each test runs inside a rolled-back transaction, so it's safe to point at your dev database.
+
 \`\`\`bash
 cd apps/api
 
-# Run all tests
+# Run all tests (requires DATABASE_URL to point at a running Postgres+pgvector instance)
 pytest
 
 # Run with coverage
 pytest --cov=app --cov-report=html
 
-# Run specific test file
-pytest tests/test_auth.py
+# Run a specific file
+pytest tests/test_widget.py
 \`\`\`
 
-### Frontend Tests
+Or via Docker, without installing anything locally:
+
+\`\`\`bash
+docker compose exec api pytest
+\`\`\`
+
+### Frontend Unit Tests
 
 \`\`\`bash
 cd apps/web
 
-# Run tests
-npm test
-
-# Run with coverage
-npm test -- --coverage
+npm test              # run once
+npm run test:watch    # watch mode
 \`\`\`
+
+### Frontend End-to-End Tests
+
+\`\`\`bash
+cd apps/web
+npx playwright install chromium   # first time only
+npm run test:e2e
+\`\`\`
+
+Playwright starts the Next.js dev server itself. Tests that only exercise static pages (landing, nav) run standalone; the registration/login flow tests auto-skip if the API isn't reachable, so they only run when the backend (`docker compose up` or `npm run dev:api`) is also up.
 
 ## 🔒 Security
 

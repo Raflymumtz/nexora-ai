@@ -23,7 +23,7 @@ class Customer(Base):
     company = Column(String, nullable=True)
     language = Column(String, default="en")
     notes = Column(Text, nullable=True)
-    metadata = Column(JSON, nullable=True)
+    extra_metadata = Column("metadata", JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     last_interaction_at = Column(DateTime(timezone=True), nullable=True)

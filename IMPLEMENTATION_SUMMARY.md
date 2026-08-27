@@ -664,15 +664,14 @@ Customer identity is unified across channels.
 
 ## 📝 What's Not Implemented (Out of Scope)
 
-The following were not implemented to keep focus on core functionality:
+Updated after a follow-up pass that closed most of the original gaps below (embeddable widget, WebSocket real-time, analytics charts, and a first test suite are now implemented — see `apps/api/app/api/v1/endpoints/widget.py`, `ws.py`, the extended `analytics.py`, `apps/web/public/widget.js`, and `apps/api/tests/` / `apps/web/e2e/`). That pass also discovered `alembic/versions/` was empty, so `alembic upgrade head` created no schema at all; `0001_initial_schema.py` fixes that.
 
-1. **Embeddable Website Widget** - Architecture ready, client-side implementation pending
-2. **Comprehensive E2E Tests** - Test structure created, full test suite pending
-3. **Real-time WebSocket** - Architecture ready, implementation pending
-4. **Advanced Analytics Charts** - Basic metrics done, detailed visualizations pending
-5. **Email Channel** - Architecture extensible, email adapter not implemented
-6. **Mobile Apps** - API ready for mobile, native apps not in scope
-7. **Advanced CRM Features** - Basic customer management done, advanced CRM pending
+Still out of scope, to keep focus on core functionality:
+
+1. **Email Channel** - Architecture extensible, email adapter not implemented
+2. **Mobile Apps** - API ready for mobile, native apps not in scope
+3. **Advanced CRM Features** - Basic customer management done, advanced CRM (deal pipelines, custom fields, etc.) pending
+4. **Streaming AI responses over WebSocket** - The AI reply is generated synchronously and broadcast once complete; token-by-token streaming to the dashboard/widget isn't wired up yet, even though `AIAgentService.stream_message` exists
 
 All of these are **architecturally supported** and can be added without major refactoring.
 

@@ -3,8 +3,8 @@ Analytics Endpoints
 """
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from sqlalchemy import func
-from typing import Dict, Any
+from sqlalchemy import func, case
+from typing import Dict, Any, List
 from datetime import datetime, timedelta
 import uuid
 
@@ -12,6 +12,7 @@ from app.db.session import get_db
 from app.models.conversation import Conversation, Message, MessageFeedback, ConversationState
 from app.models.customer import Customer
 from app.models.business import Ticket, TicketStatus
+from app.models.channel import Channel
 from app.core.dependencies import get_current_user
 from app.models.user import User
 
@@ -85,4 +86,68 @@ def get_analytics_overview(
         "resolved_tickets": resolved_tickets or 0,
         "csat": round(csat, 2),
         "period_days": days
+    }
+
+
+@router.get("/timeseries")
+def get_analytics_timeseries(
+    organization_id: str,
+    days: int = 30,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+) -> Dict[str, Any]:
+    """Daily conversation volume, split into AI-resolved vs human-escalated, for charting."""
+    start_date = datetime.utcnow() - timedelta(days=days)
+    org_id = uuid.UUID(organization_id)
+
+    day = func.date(Conversation.created_at)
+
+    rows = db.query(
+        day.label("day"),
+        func.count(Conversation.id).label("total"),
+        func.sum(case((Conversation.assigned_to.isnot(None), 1), else_=0)).label("escalated"),
+    ).filter(
+        Conversation.organization_id == org_id,
+        Conversation.created_at >= start_date,
+    ).group_by(day).order_by(day).all()
+
+    series = [
+        {
+            "date": str(r.day),
+            "conversations": int(r.total or 0),
+            "escalated": int(r.escalated or 0),
+            "ai_resolved": int((r.total or 0) - (r.escalated or 0)),
+        }
+        for r in rows
+    ]
+
+    return {"series": series, "period_days": days}
+
+
+@router.get("/channels")
+def get_analytics_channels(
+    organization_id: str,
+    days: int = 30,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+) -> Dict[str, Any]:
+    """Conversation volume grouped by channel type, for the channel-mix chart."""
+    start_date = datetime.utcnow() - timedelta(days=days)
+    org_id = uuid.UUID(organization_id)
+
+    rows = db.query(
+        Channel.channel_type,
+        func.count(Conversation.id).label("total"),
+    ).join(
+        Conversation, Conversation.channel_id == Channel.id
+    ).filter(
+        Conversation.organization_id == org_id,
+        Conversation.created_at >= start_date,
+    ).group_by(Channel.channel_type).all()
+
+    return {
+        "channels": [
+            {"channel": r.channel_type.value, "conversations": int(r.total or 0)}
+            for r in rows
+        ]
     }

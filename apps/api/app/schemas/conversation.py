@@ -35,7 +35,10 @@ class ConversationResponse(BaseModel):
     id: str
     organization_id: str
     customer_id: str
+    customer_name: Optional[str] = None
+    customer_email: Optional[str] = None
     channel_id: Optional[str]
+    channel_type: Optional[str] = None
     ai_agent_id: Optional[str]
     assigned_to: Optional[str]
     state: str

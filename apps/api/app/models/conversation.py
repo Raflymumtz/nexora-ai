@@ -47,7 +47,7 @@ class Conversation(Base):
     priority = Column(SQLEnum(ConversationPriority), default=ConversationPriority.NORMAL)
     language = Column(String, default="en")
     external_conversation_id = Column(String, nullable=True)
-    metadata = Column(JSON, nullable=True)
+    extra_metadata = Column("metadata", JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     last_message_at = Column(DateTime(timezone=True), nullable=True)
@@ -75,7 +75,7 @@ class Message(Base):
     sender_id = Column(UUID(as_uuid=True), nullable=True)
     content = Column(Text, nullable=False)
     is_internal = Column(Boolean, default=False)
-    metadata = Column(JSON, nullable=True)
+    extra_metadata = Column("metadata", JSON, nullable=True)
     
     # AI metadata
     model = Column(String, nullable=True)

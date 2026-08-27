@@ -39,14 +39,16 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/50 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-grid-pattern bg-muted/30 py-12">
       <div className="w-full max-w-md px-4">
-        <div className="flex items-center justify-center mb-8">
-          <MessageSquare className="h-10 w-10 mr-2" />
+        <Link href="/" className="flex items-center justify-center mb-8">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-brand mr-2">
+            <MessageSquare className="h-5 w-5 text-white" />
+          </div>
           <span className="text-3xl font-bold">Nexora AI</span>
-        </div>
-        
-        <Card>
+        </Link>
+
+        <Card className="shadow-lg">
           <CardHeader>
             <CardTitle>Create Account</CardTitle>
             <CardDescription>Get started with Nexora AI</CardDescription>

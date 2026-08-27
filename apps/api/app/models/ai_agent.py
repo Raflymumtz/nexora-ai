@@ -32,7 +32,7 @@ class AIAgent(Base):
     confidence_threshold = Column(Float, default=0.7)
     mode = Column(SQLEnum(AIMode), default=AIMode.AUTOPILOT)
     is_active = Column(Boolean, default=True)
-    metadata = Column(JSON, nullable=True)
+    extra_metadata = Column("metadata", JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 

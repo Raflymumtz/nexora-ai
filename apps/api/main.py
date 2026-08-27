@@ -39,6 +39,29 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def widget_cors_middleware(request: Request, call_next):
+    """
+    The embeddable widget (/widget.js) is loaded from arbitrary third-party
+    sites, so its API calls can't rely on the CORS_ORIGINS allowlist above.
+    Widget endpoints are token-less and public by design, so a wide-open,
+    credential-less CORS policy is safe to apply to them specifically.
+    """
+    is_widget_path = request.url.path.startswith("/api/v1/widget")
+
+    if is_widget_path and request.method == "OPTIONS":
+        response = JSONResponse(content={})
+    else:
+        response = await call_next(request)
+
+    if is_widget_path:
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+
+    return response
+
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     logger.error(f"Unhandled exception: {exc}", exc_info=True)

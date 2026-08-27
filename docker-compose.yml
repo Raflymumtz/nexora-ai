@@ -38,6 +38,8 @@ services:
     container_name: nexora-api
     ports:
       - "8000:8000"
+    env_file:
+      - .env
     environment:
       DATABASE_URL: postgresql://nexora:nexora@postgres:5432/nexora
       REDIS_URL: redis://redis:6379/0

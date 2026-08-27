@@ -6,12 +6,16 @@ node_modules/
 # Testing
 coverage/
 .nyc_output
+playwright-report/
+test-results/
+apps/web/.env.local
 
 # Next.js
 .next/
 out/
 build/
 dist/
+*.tsbuildinfo
 
 # Python
 __pycache__/
